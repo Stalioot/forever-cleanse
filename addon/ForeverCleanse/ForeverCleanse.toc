@@ -13,7 +13,7 @@
 ## Notes-zhTW: 輕鬆驅散：隊友身上有你能驅散的減益時，其格子會亮起；點擊即可施放正確的法術。/fc
 ## Author: Staliot
 ## IconTexture: Interface\AddOns\ForeverCleanse\Media\logo
-## Version: 0.3.0
+## Version: 0.4.0
 ## SavedVariables: ForeverCleanseDB
 
 Debuffs.lua

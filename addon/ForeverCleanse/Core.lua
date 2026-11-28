@@ -13,7 +13,7 @@ local FILTER = "HARMFUL|RAID_PLAYER_DISPELLABLE"
 local PER_ROW, GAP, PAD, KEY_H = 5, 2, 3, 20
 
 local DEFAULTS = {
-  theme = "shadow", mode = "only", pulse = true, sound = true, soundFile = 569200, range = true, scale = 100, barAlpha = 82, lock = false, -- lang: the client's language the first time
+  theme = "shadow", mode = "only", pulse = true, sound = true, soundFile = 569200, range = true, scale = 100, barAlpha = 82, lock = false, bar = "show", -- bar: show | hover | hide -- lang: the client's language the first time
   -- harmless debuffs nobody wants removed (spell IDs from the Classic data; more can be added in the options)
   ignore = { [15822] = "Dreamless Sleep", [24360] = "Greater Dreamless Sleep", [2096] = "Mind Vision", [10909] = "Mind Vision" },
   seen = {}, -- debuff name -> spell ID, learned out of combat, so the ignore list accepts names
@@ -68,7 +68,7 @@ local L = {
     info = "How it works",
     iLit = "Lit square: a debuff you can remove",
     browse = "Browse", reset = "Reset", clearAll = "Clear all", search = "Search", pick = "Click a debuff: it goes in the box, then Add.",
-    iMove = "Drag the top bar to move", iSize = "Drag the corner to resize", iOpt = "Options: gear or /fc",
+    iMove = "Drag the top bar to move", iSize = "Drag the corner to resize", iOpt = "Options: gear, /fc or Ctrl + right-click a square", bar = "Title bar", barShow = "Shown", barHover = "On mouseover", barHide = "Hidden",
     tCurse = "Curse", tPoison = "Poison", tDisease = "Disease", tMagic = "Magic", left = "Left", right = "Right" },
   it = { options = "Opzioni", grid = "Griglia", everyone = "Tutti", only = "Solo chi ha un debuff",
     alerts = "Avvisi", pulse = "Bordo che pulsa", sound = "Suono quando arriva un debuff", sFlag = "Bandiera", sDing = "Ding", sBell = "Campana", sReady = "Pronti", range = "Sbiadisci fuori portata",
@@ -82,7 +82,7 @@ local L = {
     info = "Come funziona",
     iLit = "Casella accesa: un debuff che puoi togliere",
     browse = "Sfoglia", reset = "Ripristina", clearAll = "Togli tutti", search = "Cerca", pick = "Clicca un debuff: va nella casella, poi Aggiungi.",
-    iMove = "Trascina la barra per spostare", iSize = "Trascina l'angolo per ingrandire", iOpt = "Opzioni: ingranaggio o /fc",
+    iMove = "Trascina la barra per spostare", iSize = "Trascina l'angolo per ingrandire", iOpt = "Opzioni: ingranaggio, /fc o Ctrl + clic destro su una casella", bar = "Barra del titolo", barShow = "Visibile", barHover = "Al passaggio", barHide = "Nascosta",
     tCurse = "Curse", tPoison = "Poison", tDisease = "Disease", tMagic = "Magic", left = "Sinistro", right = "Destro" },
 }
 
@@ -282,6 +282,10 @@ local function newTile(i)
   t:RegisterForClicks("AnyUp", "AnyDown") -- the secure template only acts on the one matching ActionButtonUseKeyDown
   t:SetAttribute("type1", "spell")
   t:SetAttribute("type2", "spell")
+  -- Ctrl + right-click opens the options (the only way from the window when the bar is hidden) and casts nothing:
+  -- an empty macro is a real secure action that does nothing; the options open in PreClick, before the game's action
+  t:SetAttribute("ctrl-type2", "macro"); t:SetAttribute("ctrl-macrotext2", "")
+  t:HookScript("PreClick", function(_, button, down) if button == "RightButton" and not down and IsControlKeyDown() then toggleOptions() end end)
   t.buttons = {}
   t.vis = CreateFrame("Frame", nil, t)
   t.vis:SetAllPoints()
@@ -513,7 +517,8 @@ local function layout()
   paint(main.edge, th.line); main.edge:SetShown(not only)
   paint(key.bg, th.frame, DB.barAlpha / 100); key.bg:SetShown(only)
   main:SetScale(DB.scale / 100)
-  grip:SetShown(not DB.lock)
+  key:SetShown(DB.bar ~= "hide"); pcall(key.SetAlpha, key, DB.bar == "hover" and 0 or 1)
+  grip:SetShown(not DB.lock and DB.bar == "show")
 end
 
 ---------------------------------------------------------------- preview: shown while the options are open, fake squares, no spell is cast
@@ -923,6 +928,7 @@ local function makeOptions()
   end
 
   label("grid"); seg("mode", { { "everyone", "everyone" }, { "only", "only" } })
+  label("bar"); seg("bar", { { "show", "barShow" }, { "hover", "barHover" }, { "hide", "barHide" } })
   label("alerts")
   check("pulse", "pulse"); check("sound", "sound"); seg("soundFile", SOUNDS); check("range", "range")
   y = y - 6
@@ -1180,6 +1186,7 @@ local function build()
   key:SetScript("OnMouseUp", function(_, btn) if btn == "RightButton" then toggleOptions() end end)
   makeCog(key)
   key:SetScript("OnEnter", function(self)
+    if DB.bar == "hover" then pcall(self.SetAlpha, self, 1) end
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:AddLine("Forever Cleanse")
     if spells.left then GameTooltip:AddLine(tr("left") .. ": " .. loc(spells.left), 1, 1, 1) end
@@ -1187,7 +1194,10 @@ local function build()
     GameTooltip:AddLine(tr("hint"), 0.65, 0.63, 0.6)
     GameTooltip:Show()
   end)
-  key:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  key:SetScript("OnLeave", function(self)
+    GameTooltip:Hide()
+    if DB.bar == "hover" then pcall(self.SetAlpha, self, 0) end
+  end)
 
   grid = CreateFrame("Frame", nil, main)
   grid:SetPoint("TOPLEFT", key, "BOTTOMLEFT", 0, -GAP)

@@ -33,9 +33,10 @@ A small grid with one square per group member. When someone has a debuff that **
 
 ## Options
 
-Open them with the gear at the top right of the bar, a right-click on the bar, or `/fc`. The **i** button explains everything in game. While the options are open, a clickable **preview** sits over the grid: add test debuffs, click the squares, try 5 / 10 / 40 members. No spell is cast.
+Open them with the gear at the top right of the bar, a right-click on the bar, Ctrl + right-click on a square, or `/fc`. The **i** button explains everything in game. While the options are open, a clickable **preview** sits over the grid: add test debuffs, click the squares, try 5 / 10 / 40 members. No spell is cast.
 
 - **Grid**: *Everyone* (all squares, lit when needed) or *Only afflicted* (a square appears only when there is something to remove).
+- **Title bar**: *Shown*, *On mouseover* or *Hidden*. Ctrl + right-click on a square opens the options.
 - **Alerts**: pulsing border when a debuff lands, a **sound** played by the game itself (also in combat, pick one of four), fade out of range.
 - **Ignore list**: debuffs you never want to see. Type a name or spell ID, or press **Browse** to pick one from every Curse, Poison, Disease and Magic debuff of the game (all its ranks are added). Dreamless Sleep and Mind Vision are there from the start.
 - **Size** (60–200%, also with the corner grip), **bar opacity**, **lock**, **language**: English, Deutsch, Español, Français, Italiano, Português, Русский, 한국어, 简体中文, 繁體中文 (the first time it follows your game client).

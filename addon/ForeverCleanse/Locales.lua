@@ -13,7 +13,7 @@ ns.LOCALES = {
     cant = "%s: Das kannst du nicht entfernen, das Feld bleibt dunkel.", far = "%s ist außer Reichweite.",
     info = "So funktioniert's", iLit = "Leuchtendes Feld: ein Debuff, den du entfernen kannst",
     browse = "Durchsuchen", reset = "Zurücksetzen", clearAll = "Alle entfernen", search = "Suchen", pick = "Klicke einen Debuff: Er kommt ins Feld, dann Hinzufügen.",
-    iMove = "Obere Leiste ziehen zum Verschieben", iSize = "Ecke ziehen zum Skalieren", iOpt = "Optionen: Zahnrad oder /fc",
+    iMove = "Obere Leiste ziehen zum Verschieben", iSize = "Ecke ziehen zum Skalieren", iOpt = "Optionen: Zahnrad, /fc oder Strg + Rechtsklick auf ein Feld", bar = "Titelleiste", barShow = "Sichtbar", barHover = "Bei Mauskontakt", barHide = "Versteckt",
     tCurse = "Fluch", tPoison = "Gift", tDisease = "Krankheit", tMagic = "Magie", left = "Links", right = "Rechts" },
 
   fr = { options = "Options", grid = "Grille", everyone = "Tout le monde", only = "Seulement les affectés",
@@ -27,7 +27,7 @@ ns.LOCALES = {
     cant = "%s : tu ne peux pas le retirer, la case reste sombre.", far = "%s est hors de portée.",
     info = "Comment ça marche", iLit = "Case allumée : un debuff que tu peux retirer",
     browse = "Parcourir", reset = "Réinitialiser", clearAll = "Tout retirer", search = "Rechercher", pick = "Clique un debuff : il va dans la case, puis Ajouter.",
-    iMove = "Glisse la barre du haut pour déplacer", iSize = "Glisse le coin pour redimensionner", iOpt = "Options : engrenage ou /fc",
+    iMove = "Glisse la barre du haut pour déplacer", iSize = "Glisse le coin pour redimensionner", iOpt = "Options : engrenage, /fc ou Ctrl + clic droit sur une case", bar = "Barre de titre", barShow = "Visible", barHover = "Au survol", barHide = "Cachée",
     tCurse = "Malédiction", tPoison = "Poison", tDisease = "Maladie", tMagic = "Magie", left = "Gauche", right = "Droite" },
 
   es = { options = "Opciones", grid = "Cuadrícula", everyone = "Todos", only = "Solo afectados",
@@ -41,7 +41,7 @@ ns.LOCALES = {
     cant = "%s: no puedes quitarlo, la casilla queda apagada.", far = "%s está fuera de alcance.",
     info = "Cómo funciona", iLit = "Casilla encendida: un debuff que puedes quitar",
     browse = "Explorar", reset = "Restablecer", clearAll = "Quitar todos", search = "Buscar", pick = "Haz clic en un debuff: va a la casilla, luego Añadir.",
-    iMove = "Arrastra la barra superior para mover", iSize = "Arrastra la esquina para cambiar el tamaño", iOpt = "Opciones: engranaje o /fc",
+    iMove = "Arrastra la barra superior para mover", iSize = "Arrastra la esquina para cambiar el tamaño", iOpt = "Opciones: engranaje, /fc o Ctrl + clic derecho en una casilla", bar = "Barra de título", barShow = "Visible", barHover = "Al pasar el ratón", barHide = "Oculta",
     tCurse = "Maldición", tPoison = "Veneno", tDisease = "Enfermedad", tMagic = "Magia", left = "Izquierdo", right = "Derecho" },
 
   pt = { options = "Opções", grid = "Grade", everyone = "Todos", only = "Só os afetados",
@@ -55,7 +55,7 @@ ns.LOCALES = {
     cant = "%s: você não pode remover, o quadro fica apagado.", far = "%s está fora de alcance.",
     info = "Como funciona", iLit = "Quadro aceso: um debuff que você pode remover",
     browse = "Procurar", reset = "Restaurar", clearAll = "Remover todos", search = "Buscar", pick = "Clique em um debuff: ele vai para a caixa, depois Adicionar.",
-    iMove = "Arraste a barra de cima para mover", iSize = "Arraste o canto para redimensionar", iOpt = "Opções: engrenagem ou /fc",
+    iMove = "Arraste a barra de cima para mover", iSize = "Arraste o canto para redimensionar", iOpt = "Opções: engrenagem, /fc ou Ctrl + clique direito em um quadro", bar = "Barra de título", barShow = "Visível", barHover = "Ao passar o mouse", barHide = "Oculta",
     tCurse = "Maldição", tPoison = "Veneno", tDisease = "Doença", tMagic = "Magia", left = "Esquerdo", right = "Direito" },
 
   ru = { options = "Настройки", grid = "Сетка", everyone = "Все", only = "Только с дебаффом",
@@ -69,7 +69,7 @@ ns.LOCALES = {
     cant = "%s: вы не можете это снять, ячейка остаётся тёмной.", far = "%s вне досягаемости.",
     info = "Как это работает", iLit = "Горящая ячейка: дебафф, который вы можете снять",
     browse = "Обзор", reset = "Сброс", clearAll = "Убрать все", search = "Поиск", pick = "Нажмите на дебафф: он попадёт в поле, затем «Добавить».",
-    iMove = "Тяните верхнюю панель, чтобы переместить", iSize = "Тяните угол, чтобы изменить размер", iOpt = "Настройки: шестерёнка или /fc",
+    iMove = "Тяните верхнюю панель, чтобы переместить", iSize = "Тяните угол, чтобы изменить размер", iOpt = "Настройки: шестерёнка, /fc или Ctrl + ПКМ по ячейке", bar = "Заголовок", barShow = "Виден", barHover = "При наведении", barHide = "Скрыт",
     tCurse = "Проклятие", tPoison = "Яд", tDisease = "Болезнь", tMagic = "Магия", left = "ЛКМ", right = "ПКМ" },
 
   ko = { options = "설정", grid = "격자", everyone = "모두", only = "디버프 대상만",
@@ -83,7 +83,7 @@ ns.LOCALES = {
     cant = "%s: 해제할 수 없어 칸이 어둡게 남습니다.", far = "%s: 사거리 밖입니다.",
     info = "사용법", iLit = "켜진 칸: 해제할 수 있는 디버프",
     browse = "찾아보기", reset = "초기화", clearAll = "모두 지우기", search = "검색", pick = "디버프를 클릭하면 입력란에 들어갑니다. 그다음 추가.",
-    iMove = "위쪽 막대를 끌어서 이동", iSize = "모서리를 끌어서 크기 조절", iOpt = "설정: 톱니바퀴 또는 /fc",
+    iMove = "위쪽 막대를 끌어서 이동", iSize = "모서리를 끌어서 크기 조절", iOpt = "설정: 톱니바퀴, /fc 또는 칸에 Ctrl + 오른쪽 클릭", bar = "제목 막대", barShow = "표시", barHover = "마우스를 올리면", barHide = "숨김",
     tCurse = "저주", tPoison = "독", tDisease = "질병", tMagic = "마법", left = "왼쪽", right = "오른쪽" },
 
   zhcn = { options = "选项", grid = "网格", everyone = "所有人", only = "仅受影响者",
@@ -97,7 +97,7 @@ ns.LOCALES = {
     cant = "%s：你无法驱散，格子保持暗色。", far = "%s超出范围。",
     info = "使用说明", iLit = "亮起的格子：你能驱散的减益",
     browse = "浏览", reset = "重置", clearAll = "全部移除", search = "搜索", pick = "点击一个减益：它会进入输入框，然后点添加。",
-    iMove = "拖动顶部条来移动", iSize = "拖动角落来缩放", iOpt = "选项：齿轮或 /fc",
+    iMove = "拖动顶部条来移动", iSize = "拖动角落来缩放", iOpt = "选项：齿轮、/fc 或在格子上 Ctrl + 右键", bar = "标题栏", barShow = "显示", barHover = "鼠标悬停时", barHide = "隐藏",
     tCurse = "诅咒", tPoison = "中毒", tDisease = "疾病", tMagic = "魔法", left = "左键", right = "右键" },
 
   zhtw = { options = "選項", grid = "網格", everyone = "所有人", only = "僅受影響者",
@@ -111,7 +111,7 @@ ns.LOCALES = {
     cant = "%s：你無法驅散，格子保持暗色。", far = "%s超出範圍。",
     info = "使用說明", iLit = "亮起的格子：你能驅散的減益",
     browse = "瀏覽", reset = "重設", clearAll = "全部移除", search = "搜尋", pick = "點擊一個減益：它會進入輸入框，然後點新增。",
-    iMove = "拖曳頂部條來移動", iSize = "拖曳角落來縮放", iOpt = "選項：齒輪或 /fc",
+    iMove = "拖曳頂部條來移動", iSize = "拖曳角落來縮放", iOpt = "選項：齒輪、/fc 或在格子上 Ctrl + 右鍵", bar = "標題列", barShow = "顯示", barHover = "滑鼠懸停時", barHide = "隱藏",
     tCurse = "詛咒", tPoison = "中毒", tDisease = "疾病", tMagic = "魔法", left = "左鍵", right = "右鍵" },
 }
 -- language picker order and labels (each in its own language)

@@ -41,6 +41,7 @@ METHODS = {
     for _ = 1, opts.maxFrameCount do opts.initializeFrame(obj("AuraButton")) end
   end,
   SetUnit = function(s, u) s.unit = u end,
+  SetAlpha = function(s, a) s.alpha = a end,
   SetAuraGroupCandidateFilters = function(s, _, f) s.filters = f end,
 }
 
@@ -323,6 +324,28 @@ assert(dingBtn, "sound choices exist")
 dingBtn.scripts.OnClick(dingBtn)
 assert(ForeverCleanseDB.soundFile == 567458 and W.played[#W.played] == 567458, "picking a sound saves it and plays it")
 for _, info in pairs(W.sounds) do assert(info.soundFileID == 567458, "registrations use the picked sound") end
+-- title bar: shown, on mouseover (invisible until the mouse is on it) or hidden; Ctrl + right-click on a square opens the options
+local keyF
+for _, f in ipairs(W.frames) do if f.parts and f.parent == ForeverCleanseFrame then keyF = f end end
+local barB = {}
+for _, f in ipairs(W.frames) do if f.parent == _G.ForeverCleanseOptions and f.t then barB[f.t.text or ""] = f end end
+assert(barB["Hidden"] and barB["On mouseover"] and barB["Shown"], "title bar choices")
+barB["Hidden"].scripts.OnClick(barB["Hidden"])
+assert(ForeverCleanseDB.bar == "hide" and not keyF.shown, "bar hidden")
+barB["On mouseover"].scripts.OnClick(barB["On mouseover"])
+assert(keyF.shown and keyF.alpha == 0, "bar invisible until the mouse is on it")
+keyF.scripts.OnEnter(keyF); assert(keyF.alpha == 1, "mouse on the bar shows it")
+keyF.scripts.OnLeave(keyF); assert(keyF.alpha == 0, "and hides it again")
+barB["Shown"].scripts.OnClick(barB["Shown"])
+assert(keyF.shown and keyF.alpha == 1, "bar back")
+assert(t1.attrs["ctrl-type2"] == "macro" and t1.attrs["ctrl-macrotext2"] == "", "Ctrl + right-click casts nothing")
+_G.ForeverCleanseOptions.shown = false
+function IsControlKeyDown() return true end
+t1.scripts.PreClick(t1, "RightButton", true)
+assert(not _G.ForeverCleanseOptions.shown, "not on the press")
+t1.scripts.PreClick(t1, "RightButton", false)
+assert(_G.ForeverCleanseOptions.shown, "Ctrl + right-click opens the options")
+function IsControlKeyDown() return false end
 -- other languages: the texts follow the language, the spells are cast by the client's own names (German client here)
 ForeverCleanseDB.lang = "de"; _G.ForeverCleanseOptions.refresh()
 local de

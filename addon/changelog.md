@@ -1,3 +1,8 @@
+### 0.4.0
+
+- Title bar option (under Grid): Shown, On mouseover (invisible until the mouse is on it) or Hidden. With Hidden and the Only afflicted grid, nothing is on screen until a debuff you can remove lands.
+- Ctrl + right-click on a square opens the options and casts nothing (handy when the bar is hidden; `/fc` still works).
+
 ### 0.3.0
 
 - Ten languages: English, Deutsch, Español, Français, Italiano, Português, Русский, 한국어, 简体中文, 繁體中文. The first time, the addon follows your game client; change it in the options.
