@@ -336,8 +336,19 @@ barB["On mouseover"].scripts.OnClick(barB["On mouseover"])
 assert(keyF.shown and keyF.alpha == 0, "bar invisible until the mouse is on it")
 keyF.scripts.OnEnter(keyF); assert(keyF.alpha == 1, "mouse on the bar shows it")
 keyF.scripts.OnLeave(keyF); assert(keyF.alpha == 0, "and hides it again")
+-- Everyone + Hidden: no frame background, squares only; on mouseover the background comes back with the bar
+ForeverCleanseDB.mode = "everyone"
+barB["Hidden"].scripts.OnClick(barB["Hidden"])
+assert(not ForeverCleanseFrame.bg.shown and not ForeverCleanseFrame.edge.shown, "everyone + hidden: squares only")
+assert(not _G.ForeverCleansePreview.bg.shown and _G.ForeverCleansePreview.key.bg.shown, "preview: no frame background, its bar keeps its own")
+barB["On mouseover"].scripts.OnClick(barB["On mouseover"])
+assert(ForeverCleanseFrame.bg.shown and ForeverCleanseFrame.bg.alpha == 0, "on mouseover: background invisible")
+keyF.scripts.OnEnter(keyF); assert(ForeverCleanseFrame.bg.alpha == 1, "background shows with the bar")
+keyF.scripts.OnLeave(keyF); assert(ForeverCleanseFrame.bg.alpha == 0, "and hides with it")
+ForeverCleanseDB.mode = "only"
 barB["Shown"].scripts.OnClick(barB["Shown"])
 assert(keyF.shown and keyF.alpha == 1, "bar back")
+assert(ForeverCleanseFrame.bg.alpha == 1, "background back to normal")
 assert(t1.attrs["ctrl-type2"] == "macro" and t1.attrs["ctrl-macrotext2"] == "", "Ctrl + right-click casts nothing")
 _G.ForeverCleanseOptions.shown = false
 function IsControlKeyDown() return true end

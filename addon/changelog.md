@@ -1,3 +1,7 @@
+### 0.4.1
+
+- Fix: with the Everyone grid and the title bar Hidden, the frame's background and border stayed on screen. Now only the squares show; with On mouseover the background comes back together with the bar.
+
 ### 0.4.0
 
 - Title bar option (under Grid): Shown, On mouseover (invisible until the mouse is on it) or Hidden. With Hidden and the Only afflicted grid, nothing is on screen until a debuff you can remove lands.

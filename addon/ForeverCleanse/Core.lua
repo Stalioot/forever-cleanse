@@ -513,8 +513,11 @@ local function layout()
   main:SetSize(width + PAD * 2, PAD + KEY_H + GAP + gh + PAD)
   key:SetWidth(width)
   local only = DB.mode == "only"
-  paint(main.bg, th.frame, DB.barAlpha / 100); main.bg:SetShown(not only)
-  paint(main.edge, th.line); main.edge:SetShown(not only)
+  -- the frame's background goes with the title bar: hidden bar = squares only; on mouseover it comes back with the bar
+  local frameBg = not only and DB.bar ~= "hide"
+  paint(main.bg, th.frame, DB.barAlpha / 100); main.bg:SetShown(frameBg)
+  paint(main.edge, th.line); main.edge:SetShown(frameBg)
+  main.bg:SetAlpha(DB.bar == "hover" and 0 or 1); main.edge:SetAlpha(DB.bar == "hover" and 0 or 1)
   paint(key.bg, th.frame, DB.barAlpha / 100); key.bg:SetShown(only)
   main:SetScale(DB.scale / 100)
   key:SetShown(DB.bar ~= "hide"); pcall(key.SetAlpha, key, DB.bar == "hover" and 0 or 1)
@@ -734,9 +737,11 @@ pvRender = function()
   end
   local width = math.max(gw, pv.key.need + 22)
   pv.key:SetWidth(width)
-  paint(pv.bg, th.frame, DB.barAlpha / 100); pv.bg:SetShown(not only)
-  paint(pv.edge, th.line); pv.edge:SetShown(not only)
-  paint(pv.key.bg, th.frame, DB.barAlpha / 100); pv.key.bg:SetShown(only)
+  -- like the real frame: no background unless the bar is shown; the preview keeps its bar (it moves the frame)
+  local frameBg = not only and DB.bar == "show"
+  paint(pv.bg, th.frame, DB.barAlpha / 100); pv.bg:SetShown(frameBg)
+  paint(pv.edge, th.line); pv.edge:SetShown(frameBg)
+  paint(pv.key.bg, th.frame, DB.barAlpha / 100); pv.key.bg:SetShown(not frameBg)
   pv.bar:ClearAllPoints(); pv.bar:SetPoint("TOPLEFT", pv.grid, "BOTTOMLEFT", 0, -6)
   pv:SetSize(width + PAD * 2, PAD + KEY_H + GAP + gh + PAD)
   pv:SetScale(DB.scale / 100)
@@ -1186,7 +1191,7 @@ local function build()
   key:SetScript("OnMouseUp", function(_, btn) if btn == "RightButton" then toggleOptions() end end)
   makeCog(key)
   key:SetScript("OnEnter", function(self)
-    if DB.bar == "hover" then pcall(self.SetAlpha, self, 1) end
+    if DB.bar == "hover" then pcall(self.SetAlpha, self, 1); main.bg:SetAlpha(1); main.edge:SetAlpha(1) end
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:AddLine("Forever Cleanse")
     if spells.left then GameTooltip:AddLine(tr("left") .. ": " .. loc(spells.left), 1, 1, 1) end
@@ -1196,7 +1201,7 @@ local function build()
   end)
   key:SetScript("OnLeave", function(self)
     GameTooltip:Hide()
-    if DB.bar == "hover" then pcall(self.SetAlpha, self, 0) end
+    if DB.bar == "hover" then pcall(self.SetAlpha, self, 0); main.bg:SetAlpha(0); main.edge:SetAlpha(0) end
   end)
 
   grid = CreateFrame("Frame", nil, main)

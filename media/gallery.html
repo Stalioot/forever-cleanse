@@ -128,37 +128,39 @@ p b{color:#f1ecf7;font-weight:600}
   <div class="text">
    <div class="n">06 · OPTIONS</div>
    <h1>A few options.<br>A live preview.</h1>
-   <p>Pulse, sound, range fade, an ignore list with every debuff of the game, size and opacity. While the options are open, a <b>clickable preview</b> lets you try it all. No spell is cast.</p>
-   <div class="chips"><span>/fc</span></div>
+   <p>Pulse, sound, range fade, a title bar you can hide, an ignore list with every debuff of the game, size and opacity. While the options are open, a <b>clickable preview</b> lets you try it all. No spell is cast.</p>
+   <div class="chips"><span>/fc</span><span>Ctrl + right-click</span></div>
   </div>
   <!-- the options and How it works panels redrawn from Core.lua (same sizes, colours, fonts), crisp at any scale;
        the game's icons of the How it works column come from shot-options.png (options drawn 1:1 in game) -->
-  <div class="ui" style="left:540px;top:40px">
-   <div class="pnl" style="left:0;top:0;width:300px;height:578px">
+  <div class="ui" style="left:540px;top:30px;transform:scale(1)">
+   <div class="pnl" style="left:0;top:0;width:300px;height:651px">
     <img src="logo-400.png" style="left:12px;top:11px;width:20px;height:20px;border-radius:50%">
     <div class="ttl" style="left:40px;top:12px">Forever Cleanse · Options</div>
     <div class="ib" style="left:248px;top:10px">i</div>
     <div class="xx" style="left:272px;top:10px">x</div>
     <div class="lab" style="top:40px">Grid</div>
     <div class="seg off" style="top:58px;left:14px;width:135px">Everyone</div><div class="seg on" style="top:58px;left:150px;width:136px">Only afflicted</div>
-    <div class="lab" style="top:90px">Alerts</div>
-    <div class="chk on" style="top:108px"><i></i>Pulsing border</div>
-    <div class="chk on" style="top:130px"><i></i>Sound when a debuff lands</div>
-    <div class="seg off" style="top:152px;left:14px;width:67px">Flag</div><div class="seg on" style="top:152px;left:82px;width:67px">Ding</div><div class="seg off" style="top:152px;left:150px;width:67px">Bell</div><div class="seg off" style="top:152px;left:218px;width:68px">Ready</div>
-    <div class="chk on" style="top:184px"><i></i>Fade out of range</div>
-    <div class="lab" style="top:212px">Ignore these debuffs</div>
-    <div class="ign" style="top:230px">Dreamless Sleep <s>15822</s><u>x</u></div>
-    <div class="ign" style="top:249px">Greater Dreamless Sleep <s>24360</s><u>x</u></div>
-    <div class="ign" style="top:268px">Mind Vision <s>2096 +1</s><u>x</u></div>
-    <div class="btn" style="top:348px;left:14px;width:66px">Reset</div><div class="btn" style="top:348px;left:84px;width:80px">Clear all</div><div class="btn" style="top:348px;left:220px;width:66px">Browse</div>
-    <div class="edit" style="top:374px"></div><div class="btn" style="top:374px;left:220px;width:66px">Add</div>
-    <div class="lab" style="top:408px">Size</div>
-    <div class="sld" style="top:428px"><b style="left:105px"></b></div><div class="val" style="top:426px">130%</div>
-    <div class="lab" style="top:452px">Bar opacity</div>
-    <div class="sld" style="top:472px"><b style="left:42px"></b></div><div class="val" style="top:470px">20%</div>
-    <div class="chk" style="top:496px"><i></i>Lock position</div>
-    <div class="lab" style="top:522px">Language</div>
-    <div class="seg on" style="top:540px;left:14px;width:135px">English</div><div class="seg off" style="top:540px;left:150px;width:136px">Italiano</div>
+    <div class="lab" style="top:90px">Title bar</div>
+    <div class="seg off" style="top:108px;left:14.00px;width:89.67px">Shown</div><div class="seg off" style="top:108px;left:104.67px;width:89.67px">On mouseover</div><div class="seg on" style="top:108px;left:195.33px;width:90.67px">Hidden</div>
+    <div class="lab" style="top:140px">Alerts</div>
+    <div class="chk on" style="top:158px"><i></i>Pulsing border</div>
+    <div class="chk on" style="top:180px"><i></i>Sound when a debuff lands</div>
+    <div class="seg off" style="top:202px;left:14px;width:67px">Flag</div><div class="seg on" style="top:202px;left:82px;width:67px">Ding</div><div class="seg off" style="top:202px;left:150px;width:67px">Bell</div><div class="seg off" style="top:202px;left:218px;width:68px">Ready</div>
+    <div class="chk on" style="top:234px"><i></i>Fade out of range</div>
+    <div class="lab" style="top:262px">Ignore these debuffs</div>
+    <div class="ign" style="top:280px">Dreamless Sleep <s>15822</s><u>x</u></div>
+    <div class="ign" style="top:299px">Greater Dreamless Sleep <s>24360</s><u>x</u></div>
+    <div class="ign" style="top:318px">Mind Vision <s>2096 +1</s><u>x</u></div>
+    <div class="btn" style="top:398px;left:14px;width:66px">Reset</div><div class="btn" style="top:398px;left:84px;width:80px">Clear all</div><div class="btn" style="top:398px;left:220px;width:66px">Browse</div>
+    <div class="edit" style="top:424px"></div><div class="btn" style="top:424px;left:220px;width:66px">Add</div>
+    <div class="lab" style="top:458px">Size</div>
+    <div class="sld" style="top:478px"><b style="left:105px"></b></div><div class="val" style="top:476px">130%</div>
+    <div class="lab" style="top:502px">Bar opacity</div>
+    <div class="sld" style="top:522px"><b style="left:42px"></b></div><div class="val" style="top:520px">20%</div>
+    <div class="chk" style="top:546px"><i></i>Lock position</div>
+    <div class="lab" style="top:572px">Language</div>
+    <div class="seg on" style="top:590px;left:14.0px;width:53px;height:22px;line-height:22px;font-size:12px">English</div><div class="seg off" style="top:590px;left:68.4px;width:53px;height:22px;line-height:22px;font-size:12px">Deutsch</div><div class="seg off" style="top:590px;left:122.8px;width:53px;height:22px;line-height:22px;font-size:12px">Español</div><div class="seg off" style="top:590px;left:177.2px;width:53px;height:22px;line-height:22px;font-size:12px">Français</div><div class="seg off" style="top:590px;left:231.6px;width:54px;height:22px;line-height:22px;font-size:12px">Italiano</div><div class="seg off" style="top:613px;left:14.0px;width:53px;height:22px;line-height:22px;font-size:12px">Português</div><div class="seg off" style="top:613px;left:68.4px;width:53px;height:22px;line-height:22px;font-size:12px">Русский</div><div class="seg off" style="top:613px;left:122.8px;width:53px;height:22px;line-height:22px;font-size:12px">한국어</div><div class="seg off" style="top:613px;left:177.2px;width:53px;height:22px;line-height:22px;font-size:12px">简体中文</div><div class="seg off" style="top:613px;left:231.6px;width:54px;height:22px;line-height:22px;font-size:12px">繁體中文</div>
    </div>
    <div class="pnl" style="left:308px;top:0;width:290px;height:218px">
     <div class="ttl" style="left:14px;top:12px">How it works</div>
@@ -167,7 +169,7 @@ p b{color:#f1ecf7;font-weight:600}
     <div class="row" style="top:74px"><div>Remove Lesser Curse<br><span style="color:#9900ff">Curse</span></div></div>
     <div class="row" style="top:108px"><div>Drag the top bar to move</div></div>
     <div class="row" style="top:142px"><div>Drag the corner to resize</div></div>
-    <div class="row" style="top:176px"><div>Options: gear or /fc</div></div>
+    <div class="row" style="top:176px"><div>Options: gear, /fc or Ctrl + right-click a square</div></div>
    </div>
    <img class="shot" src="shot-preview.png" style="left:308px;top:236px;width:350px">
   </div>
