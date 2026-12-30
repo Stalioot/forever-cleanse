@@ -1,3 +1,12 @@
+### 0.4.2
+
+- Fix: with two or more debuffs on one member, the second icon was drawn a second time over the bottom-left piece.
+- Fix: in battlegrounds, when the raid filled up, the squares got smaller but the icons kept their old size and overlapped. The game blocks changes to a debuff icon while it is on screen there, so the whole square is now scaled instead.
+- With several debuffs, the pieces follow the order the debuffs landed in, and the first debuff's type symbol no longer shows behind the second one's.
+- A + on the icon means the member has more than four debuffs you can remove.
+- Names follow the roster during combat when someone leaves a raid and another player takes the place.
+- In raids, a roster change updates the sound alert only for the players who joined or left.
+
 ### 0.4.1
 
 - Fix: with the Everyone grid and the title bar Hidden, the frame's background and border stayed on screen. Now only the squares show; with On mouseover the background comes back together with the bar.

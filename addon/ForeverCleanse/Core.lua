@@ -3,7 +3,9 @@
 -- Rules found with in-game probes:
 --   * in combat Lua cannot read auras at all, so it never knows who is afflicted;
 --   * nothing may be anchored TO an AuraContainer (the container may be anchored to us);
---   * protected frames move, resize and change attributes only out of combat.
+--   * protected frames move, resize and change attributes only out of combat;
+--   * in battlegrounds and some instances the client refuses writes to an aura button that shows a debuff, also out of combat:
+--     so the native pieces are drawn once, at one size and for one unit, and only the frame around them is scaled.
 -- So every square has a fixed seat; layout and option changes wait for the end of combat.
 local ADDON, ns = ...
 local FONTS = "Interface\\AddOns\\ForeverCleanse\\Fonts\\"
@@ -182,17 +184,20 @@ local function makeCog(key)
   return b
 end
 
+-- the native pieces of a square are drawn for a 48px side and scaled with the square (they cannot be resized later)
+local SIDE, NAME, ICON = 48, 12, 30
 local function dims(n)
   n = n or (IsInRaid() and GetNumGroupMembers() or 5)
-  if n > 10 then return 36, 10, 20 end
-  if n > 5 then return 42, 11, 25 end
-  return 48, 12, 30
+  if n > 10 then return 36, 10, ICON * 36 / SIDE end
+  if n > 5 then return 42, 11, ICON * 42 / SIDE end
+  return SIDE, NAME, ICON
 end
 
--- 2nd-4th debuff on one member: the icon is cut on its centre, one piece per debuff.
--- Part k's region in the square (x, y from the top-left, width, height): 2 = right half, 3 = bottom-left, 4 = bottom-right.
+-- 2nd-4th debuff on one member: the icon is cut on its centre, one piece per debuff; from the 5th a + sits on the centre.
+-- Part k's region in the square (x, y from the top-left, width, height): 2 = right half, 3 = bottom-left, 4 = bottom-right, 5 = the +.
 local function partGeom(k, w, iconSize)
   local hb = 3 + iconSize / 2 -- from the bottom edge to the icon's centre
+  if k == 5 then return w * 3 / 8, w - hb - w / 8, w / 4, w / 4, hb end
   if k == 2 then return w / 2, 0, w / 2, w, hb end
   return (k == 3 and 0 or w / 2), w - hb, w / 2, hb, hb
 end
@@ -211,82 +216,120 @@ local function ignoreSet()
   return set
 end
 
--- dress one native aura button: the game's type border + symbol, icon, swipe, stacks, name, pulse
--- (the game draws the type as a border with a corner symbol; it refuses SetTexCoord in combat, so no full-square fill)
-local function decorate(t, b)
-  local w, nameSize, iconSize = dims()
-  local part = b.fcPart -- 2nd-4th debuff: one piece of the square (partGeom), clipped
-  local _, py, pw, ph = partGeom(part or 2, w, iconSize)
-  if part then b:SetSize(pw, ph) else b:SetSize(w, w) end
-  pcall(b.SetMouseClickEnabled, b, false) -- clicks go through to our secure square
-  local th = THEMES[DB.theme]
-  if part and not b.fcBg then b.fcBg = b:CreateTexture(nil, "BACKGROUND", nil, 0) end -- hides the pieces underneath (the name above stays)
-  if b.fcBg then b.fcBg:ClearAllPoints(); b.fcBg:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -math.max(0, nameSize + 5 - py)); b.fcBg:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT") end
-  if b.fcBg then paint(b.fcBg, th.box) end
-  if not b.fcFill then
-    b.fcFill = b:CreateTexture(nil, "BACKGROUND", nil, 1)
-    b.fcFill:SetAllPoints(b)
-    pcall(b.AddDispelTypeTexture, b, b.fcFill, { showWhenHarmful = true, showWhenHelpful = false })
-    b.fcIcon = b:CreateTexture(nil, "ARTWORK")
-    b:SetIcon(b.fcIcon)
-    b.fcCd = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
-    b.fcCd:SetReverse(true); b.fcCd:SetDrawEdge(false); b.fcCd:SetDrawBling(false); b.fcCd:SetHideCountdownNumbers(true)
-    pcall(b.SetDurationCooldown, b, b.fcCd)
-    b.fcCount = b:CreateFontString(nil, "OVERLAY")
-    pcall(b.SetApplicationCount, b, b.fcCount, {})
-    b.fcName = b:CreateFontString(nil, "OVERLAY")
-    b.fcName:SetJustifyH("LEFT"); b.fcName:SetWordWrap(false)
-    -- pulse: built fully before the native registration adopts it
-    b.fcPulse = b:CreateAnimationGroup()
-    local a = b.fcPulse:CreateAnimation("Alpha")
-    a:SetTarget(b.fcFill); a:SetFromAlpha(1); a:SetToAlpha(0.3); a:SetDuration(0.55)
-    b.fcPulse:SetLooping("BOUNCE")
-    t.buttons[#t.buttons + 1] = b
-  end
-  b.fcFill:SetAlpha(1)
-  if part then placePartIcon(b.fcIcon, b, part, w, iconSize)
-  else b.fcIcon:ClearAllPoints(); b.fcIcon:SetSize(iconSize, iconSize); b.fcIcon:SetPoint("BOTTOM", b, "BOTTOM", 0, 3) end
-  b.fcCd:ClearAllPoints(); b.fcCd:SetAllPoints(b.fcIcon)
-  b.fcCount:SetFontObject(font("BarlowCondensed-SemiBold.ttf", 10)); b.fcCount:SetTextColor(COPPER[1], COPPER[2], COPPER[3])
-  b.fcCount:ClearAllPoints(); b.fcCount:SetPoint("BOTTOMRIGHT", b.fcIcon, "BOTTOMRIGHT", 1, -1)
-  b.fcName:SetFontObject(font("BarlowCondensed-SemiBold.ttf", nameSize)); b.fcName:SetTextColor(th.ink[1], th.ink[2], th.ink[3])
-  b.fcName:ClearAllPoints(); b.fcName:SetPoint("TOPLEFT", b, "TOPLEFT", 3, -3); b.fcName:SetPoint("RIGHT", b, "RIGHT", -14, 0) -- the game puts the type symbol in the top-right corner
-  b.fcName:SetText(t.unitName or "")
-  b.fcName:SetShown(DB.mode == "only" and not part)
-  if DB.pulse and not b.fcPulseOn then b.fcPulseOn = pcall(b.AddAuraShownAnimation, b, b.fcPulse) end
-  if not DB.pulse and b.fcPulseOn then pcall(b.RemoveAuraShownAnimation, b, b.fcPulse); b.fcPulseOn = false end
+-- what changes on a native button after it is drawn: name and pulse. Errors go up: the client may refuse (see tune)
+local function dress(t, b)
+  if not b.fcFill then return end -- the + has neither
+  if not b.fcPart then b.fcName:SetText(t.unitName or ""); b.fcName:SetShown(DB.mode == "only") end
+  if DB.pulse and not b.fcPulseOn then b:AddAuraShownAnimation(b.fcPulse); b.fcPulseOn = true end
+  if not DB.pulse and b.fcPulseOn then b:RemoveAuraShownAnimation(b.fcPulse); b.fcPulseOn = false end
 end
 
-local function makeContainer(parent, filter, count, element, init)
+-- draw one native aura button: the game's type border + symbol, icon, swipe, stacks, name, pulse
+-- (the game draws the type as a border with a corner symbol; it refuses SetTexCoord in combat, so no full-square fill).
+-- Only called while the client creates the button: afterwards it may be locked for good.
+local COUNT_AT = { [2] = "TOPRIGHT", [3] = "BOTTOMLEFT" } -- the corner of the icon each piece keeps
+local function decorate(t, b)
+  local part = b.fcPart -- 2nd-4th debuff: one piece of the square (partGeom), clipped; 5 = the +
+  local th = THEMES.shadow
+  local _, py, pw, ph = partGeom(part or 2, SIDE, ICON)
+  if part then b:SetSize(pw, ph) else b:SetSize(SIDE, SIDE) end
+  pcall(b.SetMouseClickEnabled, b, false) -- clicks go through to our secure square
+  if part then -- hides the pieces underneath (the name above stays)
+    local bg = b:CreateTexture(nil, "BACKGROUND", nil, 0)
+    bg:SetPoint("TOPLEFT", b, "TOPLEFT", 0, part == 5 and 0 or -math.max(0, NAME + 5 - py)); bg:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT")
+    paint(bg, th.box)
+  end
+  if part == 5 then
+    local plus = b:CreateFontString(nil, "OVERLAY")
+    plus:SetFontObject(font("BarlowCondensed-SemiBold.ttf", 14)); plus:SetTextColor(COPPER[1], COPPER[2], COPPER[3])
+    plus:SetPoint("CENTER", b, "CENTER", 0, 0); plus:SetText("+")
+    return
+  end
+  if part == 2 then -- the first debuff's type symbol sits in this corner: cover it, the second one's goes there
+    local bg = b:CreateTexture(nil, "BACKGROUND", nil, 0)
+    bg:SetPoint("TOPRIGHT", b, "TOPRIGHT", 0, 0); bg:SetSize(14, NAME + 5)
+    paint(bg, th.box)
+  end
+  b.fcFill = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+  b.fcFill:SetAllPoints(b)
+  pcall(b.AddDispelTypeTexture, b, b.fcFill, { showWhenHarmful = true, showWhenHelpful = false })
+  b.fcIcon = b:CreateTexture(nil, "ARTWORK")
+  b:SetIcon(b.fcIcon)
+  if part then placePartIcon(b.fcIcon, b, part, SIDE, ICON)
+  else b.fcIcon:SetSize(ICON, ICON); b.fcIcon:SetPoint("BOTTOM", b, "BOTTOM", 0, 3) end
+  b.fcCd = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
+  b.fcCd:SetReverse(true); b.fcCd:SetDrawEdge(false); b.fcCd:SetDrawBling(false); b.fcCd:SetHideCountdownNumbers(true)
+  b.fcCd:ClearAllPoints(); b.fcCd:SetAllPoints(b.fcIcon)
+  pcall(b.SetDurationCooldown, b, b.fcCd)
+  b.fcCount = b:CreateFontString(nil, "OVERLAY")
+  b.fcCount:SetFontObject(font("BarlowCondensed-SemiBold.ttf", 10)); b.fcCount:SetTextColor(COPPER[1], COPPER[2], COPPER[3])
+  local corner = COUNT_AT[part] or "BOTTOMRIGHT"
+  b.fcCount:SetPoint(corner, b.fcIcon, corner, 1, -1)
+  pcall(b.SetApplicationCount, b, b.fcCount, {})
+  b.fcName = b:CreateFontString(nil, "OVERLAY")
+  b.fcName:SetJustifyH("LEFT"); b.fcName:SetWordWrap(false)
+  b.fcName:SetFontObject(font("BarlowCondensed-SemiBold.ttf", NAME)); b.fcName:SetTextColor(th.ink[1], th.ink[2], th.ink[3])
+  b.fcName:SetPoint("TOPLEFT", b, "TOPLEFT", 3, -3); b.fcName:SetPoint("RIGHT", b, "RIGHT", -14, 0) -- the game puts the type symbol in the top-right corner
+  b.fcName:SetShown(not part)
+  -- pulse: built fully before the native registration adopts it
+  b.fcPulse = b:CreateAnimationGroup()
+  local a = b.fcPulse:CreateAnimation("Alpha")
+  a:SetTarget(b.fcFill); a:SetFromAlpha(1); a:SetToAlpha(0.3); a:SetDuration(0.55)
+  b.fcPulse:SetLooping("BOUNCE")
+  pcall(dress, t, b)
+end
+
+-- a native row of `count` slots for one unit, `ew` x `eh` each, its corner at x, y in the square.
+-- Slots stand SLOT_GAP apart, more than any icon sticks out of its slot: a neighbour never shows in a piece's window.
+-- Order = when the debuff landed: the rows of a square must all agree on who is 1st, 2nd... or one debuff shows twice and another never.
+local SLOT_GAP = SIDE
+local function makeContainer(t, parent, unit, count, ew, eh, x, y, part)
   local c = CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")
   c:SetEnabled(false)
   c:Hide()
+  c:SetPoint("TOPLEFT", t.native, "TOPLEFT", x, y)
+  local long = count * ew + (count - 1) * SLOT_GAP
+  c:SetSize(long, eh)
+  c:SetUnit(unit)
   c:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal)
   c:SetFlowLayoutAnchorPoint("TOPLEFT")
   c:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down)
+  c:SetFlowLayoutMaximumLineSize(long + SLOT_GAP / 2) -- some slack: a row that is exactly full can wrap when the client rounds to pixels
   c.fcGroup = "ForeverCleanse" .. tostring(c):gsub("%W", "")
-  c:AddAuraGroup(c.fcGroup, filter, {
+  local sort = rawget(_G, "AuraContainerSortMethod") or {}
+  c:AddAuraGroup(c.fcGroup, FILTER, {
     maxFrameCount = count,
-    sortMethod = (rawget(_G, "AuraContainerSortMethod") or { Default = 1 }).Default,
+    sortMethod = sort.AuraInstanceIDOnly or sort.Default or 1,
     sortDirection = (rawget(_G, "AuraContainerSortDirection") or { Normal = 1 }).Normal,
     candidateFilters = { excludeSpellIDs = ignoreSet() },
-    layout = { elementWidth = element, elementHeight = element, elementSpacing = 2, lineSpacing = 2 },
-    initializeFrame = init,
+    layout = { elementWidth = ew, elementHeight = eh, elementSpacing = SLOT_GAP, lineSpacing = 0 },
+    initializeFrame = function(b)
+      b.fcPart = part
+      local ok, err = pcall(decorate, t, b)
+      if not ok then say("decorate: " .. tostring(err)) end
+      t.buttons[#t.buttons + 1] = b
+    end,
   })
   pcall(c.EnableMouse, c, false)
+  c:Show(); c:SetEnabled(true)
+  t.containers[#t.containers + 1] = c
   return c
 end
 
-local function newTile(i)
-  local t = CreateFrame("Button", "ForeverCleanseTile" .. i, grid, "SecureActionButtonTemplate")
+-- one square per unit, for good: its containers never change unit or size, only its seat in the grid changes
+local byUnit = {}
+local function newTile(unit)
+  local t = CreateFrame("Button", "ForeverCleanseTile" .. (#tiles + 1), grid, "SecureActionButtonTemplate")
+  t.unit, t.unitName = unit, UnitName(unit)
   t:RegisterForClicks("AnyUp", "AnyDown") -- the secure template only acts on the one matching ActionButtonUseKeyDown
+  t:SetAttribute("unit", unit)
   t:SetAttribute("type1", "spell")
   t:SetAttribute("type2", "spell")
   -- Ctrl + right-click opens the options (the only way from the window when the bar is hidden) and casts nothing:
   -- an empty macro is a real secure action that does nothing; the options open in PreClick, before the game's action
   t:SetAttribute("ctrl-type2", "macro"); t:SetAttribute("ctrl-macrotext2", "")
   t:HookScript("PreClick", function(_, button, down) if button == "RightButton" and not down and IsControlKeyDown() then toggleOptions() end end)
-  t.buttons = {}
+  t.buttons, t.containers = {}, {}
   t.vis = CreateFrame("Frame", nil, t)
   t.vis:SetAllPoints()
   t.edge = t.vis:CreateTexture(nil, "BACKGROUND", nil, -2); t.edge:SetAllPoints()
@@ -296,26 +339,52 @@ local function newTile(i)
   t.hl = t.vis:CreateTexture(nil, "OVERLAY", nil, 7); t.hl:SetAllPoints(); t.hl:Hide()
   t:HookScript("OnEnter", function() t.hl:Show() end)
   t:HookScript("OnLeave", function() t.hl:Hide() end)
-  t.aura = makeContainer(t.vis, FILTER, 1, 48, function(b)
-    local ok, err = pcall(decorate, t, b)
-    if not ok then say("decorate: " .. tostring(err)) end
-  end)
-  t.aura:SetPoint("TOPLEFT", t, "TOPLEFT")
-  -- debuffs 2-4: for part k, a native row of k slots laid so that slot k falls on its region, clipped to that region:
+  t.native = CreateFrame("Frame", nil, t.vis) -- scaled with the square, the aura containers live here
+  t.native:SetAllPoints()
+  t.aura = makeContainer(t, t.native, unit, 1, SIDE, SIDE, 0, 0)
+  -- debuffs 2-4 and the +: for part k, a native row of k slots laid so that slot k falls on its region, clipped to that region:
   -- slot k exists only when the member has k debuffs (Lua cannot count auras in combat), the game shifts them when one goes
   t.parts = {}
-  for k = 2, 4 do
-    local clip = CreateFrame("Frame", nil, t.vis)
+  for k = 2, 5 do
+    local px, py, pw, ph = partGeom(k, SIDE, ICON)
+    local clip = CreateFrame("Frame", nil, t.native)
     clip:SetClipsChildren(true)
-    clip.aura = makeContainer(clip, FILTER, k, 24, function(b)
-      b.fcPart = k
-      local ok, err = pcall(decorate, t, b)
-      if not ok then say("decorate: " .. tostring(err)) end
-    end)
+    if clip.SetRoundLayoutToNearestPixel then clip:SetRoundLayoutToNearestPixel(true) end -- a cut between two pixels comes out blurred
+    clip:SetPoint("TOPLEFT", t.native, "TOPLEFT", px, -py); clip:SetSize(pw, ph)
+    clip:SetFrameLevel(t.aura:GetFrameLevel() + 10 * k)
+    clip.aura = makeContainer(t, clip, unit, k, pw, ph, px - (k - 1) * (pw + SLOT_GAP), -py, k)
     t.parts[k] = clip
   end
+  t.more, t.parts[5] = t.parts[5], nil
   t:Hide()
+  tiles[#tiles + 1], byUnit[unit] = t, t
   return t
+end
+
+-- bring the native pieces up to date: ignore list, name, pulse, and a fresh look when someone else took the unit.
+-- The client may refuse any of these writes: whatever is refused is tried again by the ticker, out of combat.
+local function tune(t)
+  local ok = true
+  local function try(f) if not pcall(f) then ok = false end end
+  local filters = { excludeSpellIDs = ignoreSet() }
+  for _, c in ipairs(t.containers) do
+    try(function() c:SetAuraGroupCandidateFilters(c.fcGroup, filters) end)
+    if t.stale then try(function() c:SetEnabled(false); c:SetUnit(t.unit) end) end
+    try(function() c:SetEnabled(true) end)
+  end
+  for _, b in ipairs(t.buttons) do try(function() dress(t, b) end) end
+  t.dirty = not ok
+  if ok then t.stale = nil end
+end
+
+-- who holds the unit now: our own texts change at once, also in combat; the native ones follow in tune
+local function isSecret(v) return issecretvalue and issecretvalue(v) or false end
+local function identify(t)
+  local name = UnitName(t.unit)
+  if isSecret(name) or isSecret(t.unitName) or name ~= t.unitName then t.unitName, t.stale, t.dirty = name, true, true end
+  local _, class = UnitClass(t.unit)
+  t.tick:SetColorTexture(hex(CLASS_COLOR[class] or "7b7770")); t.tick:SetAlpha(0.75)
+  t.name:SetText(t.unitName or t.unit)
 end
 
 ---------------------------------------------------------------- key strip
@@ -419,29 +488,35 @@ end
 -- ponytail: a raid Paladin means ~1100 IDs x 40 units; and an AoE curse on 20 people plays 20 overlapping sounds (each registration throttles alone).
 -- the game's own sound files (IDs as used by DBM): PvP flag taken, ding, night elf bell, ready check
 local SOUNDS = { { 569200, "sFlag" }, { 567458, "sDing" }, { 566558, "sBell" }, { 567478, "sReady" } }
-local soundIds, soundKey = {}, nil
+local soundIds, soundKey = {}, nil -- unit -> its registrations
 local function syncSounds(list)
   local add = C_UnitAuras and C_UnitAuras.AddAuraSound
   local remove = C_UnitAuras and (C_UnitAuras.RemoveAuraSound or C_UnitAuras.RemovePrivateAuraAppliedSound)
   if not add then return end
-  local types, us, ign = {}, {}, {}
+  local types, want, ign = {}, {}, {}
   for _, s in ipairs({ spells.left or "", spells.right or "" }) do for _, ty in ipairs(REMOVES[s] or {}) do types[ty] = true end end
-  for _, u in ipairs(list) do if u then us[#us + 1] = u end end
+  if DB.sound then for _, u in ipairs(list) do if u then want[u] = true end end end
   for id in pairs(DB.ignore) do ign[#ign + 1] = id end
   table.sort(ign)
-  local k = tostring(DB.sound) .. DB.soundFile .. table.concat(us, ",") .. tostring(types.Curse) .. tostring(types.Poison) .. tostring(types.Disease) .. tostring(types.Magic) .. table.concat(ign, ",")
-  if k == soundKey then return end
+  local k = DB.soundFile .. tostring(types.Curse) .. tostring(types.Poison) .. tostring(types.Disease) .. tostring(types.Magic) .. table.concat(ign, ",")
+  for u, ids in pairs(soundIds) do
+    if k ~= soundKey or not want[u] then
+      for _, id in ipairs(ids) do if remove then pcall(remove, id) end end
+      soundIds[u] = nil
+    end
+  end
   soundKey = k
-  for _, id in ipairs(soundIds) do if remove then pcall(remove, id) end end
-  soundIds = {}
-  if not DB.sound then return end
-  for _, ty in ipairs({ "Curse", "Poison", "Disease", "Magic" }) do
-    for _, row in ipairs(types[ty] and ns.DEBUFFS[ty] or {}) do
-      for i = 2, #row do
-        if not DB.ignore[row[i]] then
-          for _, u in ipairs(us) do
-            local ok, id = pcall(add, 0, { unitToken = u, spellID = row[i], soundFileID = DB.soundFile, outputChannel = "Master", throttleSeconds = 2 })
-            if ok and id then soundIds[#soundIds + 1] = id end
+  for u in pairs(want) do
+    if not soundIds[u] then
+      local ids = {}
+      soundIds[u] = ids
+      for ty in pairs(types) do
+        for _, row in ipairs(ns.DEBUFFS[ty] or {}) do
+          for i = 2, #row do
+            if not DB.ignore[row[i]] then
+              local ok, id = pcall(add, 0, { unitToken = u, spellID = row[i], soundFileID = DB.soundFile, outputChannel = "Master", throttleSeconds = 2 })
+              if ok and id then ids[#ids + 1] = id end
+            end
           end
         end
       end
@@ -454,54 +529,28 @@ local function layout()
   resolveSpells()
   local w, nameSize = dims()
   local list = units()
-  syncSounds(list)
-  local used = 0
+  local seated = {}
   for i, unit in ipairs(list) do
     if unit then
-      used = used + 1
-      local t = tiles[used] or newTile(used)
-      tiles[used] = t
+      local t = byUnit[unit] or newTile(unit)
+      seated[t] = true
       local col, row = (i - 1) % PER_ROW, math.floor((i - 1) / PER_ROW)
       t:ClearAllPoints()
       t:SetPoint("TOPLEFT", grid, "TOPLEFT", col * (w + GAP), -row * (w + GAP))
       t:SetSize(w, w)
-      t:SetAttribute("unit", unit)
+      t.native:SetScale(w / SIDE)
       t:SetAttribute("spell1", spells.left and loc(spells.left))
       t:SetAttribute("type2", spells.right and "spell" or nil)
       t:SetAttribute("spell2", spells.right and loc(spells.right))
-      t.unit = unit
-      t.unitName = UnitName(unit)
-      local _, class = UnitClass(unit)
-      t.tick:SetColorTexture(hex(CLASS_COLOR[class] or "7b7770")); t.tick:SetAlpha(0.75)
       t.name:SetFontObject(font("BarlowCondensed-SemiBold.ttf", nameSize))
       t.name:ClearAllPoints(); t.name:SetPoint("TOPLEFT", t, "TOPLEFT", 3, -3); t.name:SetPoint("RIGHT", t, "RIGHT", -14, 0)
-      t.name:SetText(t.unitName or unit)
+      identify(t)
       paintTile(t)
-      t.aura:SetSize(w, w)
-      t.aura:SetUnit(unit)
-      t.aura:SetFlowLayoutMaximumLineSize(w)
-      t.aura:SetAuraGroupLayout(t.aura.fcGroup, { elementWidth = w, elementHeight = w, elementSpacing = 0, lineSpacing = 0 })
-      t.aura:SetAuraGroupCandidateFilters(t.aura.fcGroup, { excludeSpellIDs = ignoreSet() })
-      for _, b in ipairs(t.buttons) do pcall(decorate, t, b) end
-      t.aura:Show(); t.aura:SetEnabled(true)
-      for k = 2, 4 do
-        local clip, c = t.parts[k], t.parts[k].aura
-        local px, py, pw, ph = partGeom(k, w, select(3, dims()))
-        local x0 = k == 2 and 0 or -w -- slot k starts at x0 + (k - 1) * w / 2 = px
-        clip:ClearAllPoints(); clip:SetPoint("TOPLEFT", t, "TOPLEFT", px, -py); clip:SetSize(pw, ph)
-        clip:SetFrameLevel(t.aura:GetFrameLevel() + 10 * k)
-        c:ClearAllPoints(); c:SetPoint("TOPLEFT", t, "TOPLEFT", x0, -py)
-        c:SetSize(k * w / 2, ph)
-        c:SetUnit(unit)
-        c:SetFlowLayoutMaximumLineSize(k * w / 2)
-        c:SetAuraGroupLayout(c.fcGroup, { elementWidth = w / 2, elementHeight = ph, elementSpacing = 0, lineSpacing = 0 })
-        c:SetAuraGroupCandidateFilters(c.fcGroup, { excludeSpellIDs = ignoreSet() })
-        c:Show(); c:SetEnabled(true)
-      end
+      tune(t)
       t:Show()
     end
   end
-  for i = used + 1, #tiles do tiles[i]:Hide(); tiles[i].aura:SetEnabled(false); for k = 2, 4 do tiles[i].parts[k].aura:SetEnabled(false) end; tiles[i].unit = nil end
+  for _, t in ipairs(tiles) do if not seated[t] then t:Hide() end end
   local rows = math.max(1, math.ceil(#list / PER_ROW))
   local cols = math.min(math.max(#list, 1), PER_ROW) -- solo or small party: no empty columns
   local gw, gh = cols * w + (cols - 1) * GAP, rows * w + (rows - 1) * GAP
@@ -522,6 +571,7 @@ local function layout()
   main:SetScale(DB.scale / 100)
   key:SetShown(DB.bar ~= "hide"); pcall(key.SetAlpha, key, DB.bar == "hover" and 0 or 1)
   grip:SetShown(not DB.lock and DB.bar == "show")
+  syncSounds(list) -- last: thousands of registrations in a raid, the squares must not wait for them
 end
 
 ---------------------------------------------------------------- preview: shown while the options are open, fake squares, no spell is cast
@@ -559,10 +609,10 @@ local function pvButton(parent, w, text)
   return b
 end
 
--- what the real square shows: only the debuffs you can remove, up to four, the icon cut in one piece each
+-- what the real square shows: only the debuffs you can remove, up to four, the icon cut in one piece each; a fifth lights the +
 local function pvVisible(i)
   local out = {}
-  for _, ty in ipairs(pvState.deb[i] or {}) do if canRemove(ty) and #out < 4 then out[#out + 1] = ty end end
+  for _, ty in ipairs(pvState.deb[i] or {}) do if canRemove(ty) and #out < 5 then out[#out + 1] = ty end end
   return out
 end
 
@@ -592,6 +642,9 @@ local function pvTile(i)
     if k == 2 then p.mark = p:CreateTexture(nil, "ARTWORK", nil, 4); p.mark:SetSize(8, 8); p.mark:SetPoint("TOPRIGHT", -2, -2) end
     t.parts[k] = p
   end
+  t.more = CreateFrame("Frame", nil, t); t.more:SetFrameLevel(t:GetFrameLevel() + 5)
+  t.more.bg = t.more:CreateTexture(nil, "BACKGROUND"); t.more.bg:SetAllPoints()
+  t.more.t = t.more:CreateFontString(nil, "OVERLAY"); t.more.t:SetPoint("CENTER"); t.more.t:SetTextColor(COPPER[1], COPPER[2], COPPER[3])
   t.pulse = t:CreateAnimationGroup()
   t.pulseA = t.pulse:CreateAnimation("Alpha"); t.pulseA:SetTarget(t.edge); t.pulseA:SetDuration(0.55)
   t.pulse:SetLooping("BOUNCE")
@@ -721,6 +774,10 @@ pvRender = function()
           p.icon:SetTexture(ICONS .. PV_ICONS[tyk][(i + k) % #PV_ICONS[tyk] + 1])
         end
       end
+      local mx, my, mw, mh = partGeom(5, w, iconSize)
+      t.more:SetShown(vis[5] ~= nil)
+      t.more:ClearAllPoints(); t.more:SetPoint("TOPLEFT", t, "TOPLEFT", mx, -my); t.more:SetSize(mw, mh); paint(t.more.bg, th.box)
+      t.more.t:SetFontObject(font("BarlowCondensed-SemiBold.ttf", w > 36 and 14 or 11)); t.more.t:SetText("+")
       t.name:SetFontObject(font("BarlowCondensed-SemiBold.ttf", nameSize)); t.name:SetTextColor(th.ink[1], th.ink[2], th.ink[3])
       t.name:ClearAllPoints(); t.name:SetPoint("TOPLEFT", 3, -3); t.name:SetPoint("RIGHT", -12, 0)
       t.name:SetText(pvName(i))
@@ -1248,7 +1305,9 @@ end
 ---------------------------------------------------------------- out of range: the game hands us a secret boolean, the frame applies it
 local function rangeTick()
   for _, t in ipairs(tiles) do
-    if t:IsShown() and t.unit then
+    if t:IsShown() then
+      -- something was refused: again once a second, out of combat (it goes through as soon as the button is empty)
+      if t.dirty and not InCombatLockdown() and GetTime() >= (t.retry or 0) then t.retry = GetTime() + 1; tune(t) end
       if DB.range and t.unit ~= "player" then
         if not pcall(t.vis.SetAlphaFromBoolean, t.vis, UnitInRange(t.unit), 1, 0.35) then pcall(t.vis.SetAlpha, t.vis, 1) end
       else
@@ -1302,6 +1361,9 @@ ev:SetScript("OnEvent", function(_, e, arg)
   elseif e == "UNIT_AURA" then
     if type(arg) == "string" and not (issecretvalue and issecretvalue(arg)) and (arg == "player" or arg:find("^party") or arg:find("^raid")) then learn(arg) end
   elseif main then
+    if e == "GROUP_ROSTER_UPDATE" or e == "UNIT_NAME_UPDATE" then
+      for _, t in ipairs(tiles) do if t:IsShown() then identify(t) end end -- the seats wait for the end of combat, the names do not
+    end
     later(layout)
   end
 end)
